@@ -1,0 +1,11 @@
+# Everything is ignored except code and notes: no competition data, weights, outputs or answer files.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/RESULTS.md
+!/PAPER_PLAN.md
+!/requirements.txt
+!/src/
+__pycache__/
+*.log

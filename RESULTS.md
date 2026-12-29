@@ -1,0 +1,120 @@
+# FENRIX – SemEval-2027 Task 6 (MMCultureQA): results log
+
+All numbers are on **Bangla dev, Task 2 (written questions), 884 items**. Dev is never used for training.
+F1 comes from the unmodified official scorer (mmBERT, layer 17), run with torch 2.5.1 / transformers 5.5.1
+rather than the leaderboard's 2.6.0 / 4.57.6, so small differences are possible.
+
+| System | Image side | BERTScore F1 | Exact match* |
+|---|---|---|---|
+| Question only, no image (router + most common answer) | – | 0.5955 | 5.8% |
+| Qwen3.5-4B, zero-shot, 4-bit | 1024 | 0.6974 | 13.7% |
+| Qwen3.5-4B, zero-shot, 4-bit | 768 | 0.6908 | 13.1% |
+| **Qwen3.5-4B + LoRA r1 (0.91 epoch)** | 768 | **0.8321** | **43.8%** |
+
+\* Our own loose match (case, digits and punctuation normalised). Not an official metric.
+
+## By answer type (768 px, exact match)
+
+| Type | Zero-shot | LoRA r1 |
+|---|---|---|
+| colour | 35/119 | 69/119 |
+| count | 6/87 | 44/87 |
+| object | 63/540 | 229/540 |
+| position | 5/62 | 20/62 |
+| text | 7/76 | 25/76 |
+
+Types are rule-based labels read from the gold answer, so they are approximate ("text" misses signs written
+in Bangla, which fall under "object"). Counting is hurt by format ("দুটি" for "২") as well as by real miscounts.
+
+## Router
+
+Predicts the type from the question alone (character TF-IDF + logistic regression): 81.3% accuracy, macro F1 0.757.
+
+## Fine-tuning setup (run r1)
+
+8,230 training rows, 1 epoch, LoRA rank 16, learning rate 1e-4, batch 1 x 8 accumulation, 4-bit NF4 base,
+768 px images, loss on answer tokens only. Peak GPU memory 4.5 GB, about 19 s per step.
+
+r1 stopped at step 934 of 1,028 because of the time limit (about 22 s per step).
+
+## Correction: stop token (29 Dec)
+
+r1 first scored 0.8033. `answer.py` did not stop at `<|im_end|>`, so the model went on to invent another turn
+and the script kept that text: 58 answers were "user" or empty and 15 more were wrong text. After the fix, r1
+scores 0.8321. Same weights, same prompt. The faulty output is kept in `outputs/faulty_stop/`.
+The zero-shot rows were made before the fix. They hold no "user" or empty answers, and re-running the first
+60 (768 px) after the fix gave identical answers.
+
+## Several views + agreement (first 350 dev questions only)
+
+Beam search (5 candidates) per view, then a minimum-Bayes-risk choice under the official encoder. Settings were
+picked by 2-fold cross-validation. F1 is from the same encoder and settings, not a separate official-scorer run.
+
+| System, same 350 questions | F1 | Exact match |
+|---|---|---|
+| LoRA r1, greedy, 768 px | 0.8238 | 143 |
+| LoRA r1, beam search, 768 px only | 0.8312 | - |
+| LoRA r1, views + agreement | **0.8402** | 153 |
+| Best candidate in the list (upper limit) | 0.9176 | - |
+
+Gain over greedy +0.0164 (95% bootstrap +0.0065 to +0.0272); over beam search alone +0.0090 (+0.0017 to +0.0167).
+The 1152 px view hit its time limit at 334 of 350. The region crop covers 45 questions and shows no clear extra gain.
+Cost: about 3.5 s (768) + 4.6 s (1152) per question, against about 1 s for greedy.
+
+## Dev-test file, Bangla Task 2 (built and submitted 29 Dec)
+
+`outputs/submit_devtest_bn_task2/prediction.jsonl`, built by `src/submit_bn.sh`: LoRA r1, views 768 + 1152 px,
+agreement with temperature 2.0, fixed from the 350 dev questions before any dev-test answer was made.
+Official format checker: OK, 929 of 929 ids, no empty answers. The second view changed 258 of 929 answers.
+The one-view version is `outputs/devtest_submit1.jsonl`. Official scores are below.
+
+## Task 1, spoken questions, all 884 dev questions (29 Dec)
+
+Speech model: OmiKhan/bangla-asr-whisper-medium, 5 beams, not fine-tuned by us. WER 0.101, CER 0.024, 29.1% of clips
+word-perfect. The transcript then goes to LoRA r1 (greedy, 768 px). Official scorer:
+
+| Question given to the image model | F1 | Exact match |
+|---|---|---|
+| Written (Task 2, for reference) | 0.8321 | 387 (43.8%) |
+| Raw transcript | 0.8184 | 368 (41.6%) |
+| Transcript + question repair | **0.8266** | 378 (42.8%) |
+
+Question repair (`repair_question` in `src/common.py`): "কোন" (which) is often heard as "কোনো/কোনও" (any), which turns
+the question into a yes/no one. 67 dev transcripts had it, 66 of them wrongly, and 16 answers were yes/no although no
+training or dev gold answer is. Rule: if a transcript has no question word, the first "কোনো/কোনও" becomes "কোন"; also
+"কি" becomes "কী". It repaired 65 dev questions, all 65 correctly, and wrongly changed none of the 8,230 training questions.
+Gain +0.0082 (95% bootstrap +0.0041 to +0.0125). Remaining gap to written questions -0.0055 (-0.0101 to -0.0011).
+Caveats: the error was noticed on dev, so the dev gain may be slightly optimistic. Dev audio is synthetic; the final
+test uses human voices. Worst remaining errors: English names inside Bangla questions, and Arabic digits.
+The unrepaired answers are kept in `outputs/dev_spoken_raw_768.jsonl`.
+
+GPU memory note (29 Dec): the 1152 px view let PyTorch's cache grow to 15 GB on the 8 GB card, spilling into normal
+RAM; the laptop hung during the Task 1 build and was restarted (likely cause, not proven). `candidates.py` now clears
+the cache after each question: peak 8.6 GB on the 12 largest images, same candidates on 12 of 12.
+
+## Dev-test file, Bangla Task 1 (built and submitted 29 Dec)
+
+`outputs/submit_devtest_bn_task1/prediction.jsonl`, built by `src/submit_task1.sh`: repaired transcripts, LoRA r1, views
+768 + 1152 px, agreement with the Task 2 settings (temperature 2.0; not re-tuned or measured on spoken dev questions).
+Official format checker: OK, 929 of 929 ids, no empty answers. The second view changed 253 answers. 797 of 929 answers
+equal the Task 2 file's (normalised). Three yes/no answers remain. Official scores are below.
+
+## Official dev-test scores (submitted 29 Dec, about 9:35 PM, public)
+
+| Bangla track | F1 | BLEU | Rank | 1st | 4th | 5th |
+|---|---|---|---|---|---|---|
+| Task 1, spoken | **0.8151** | 37.9 | 5 of 8 | 0.8988 | 0.8637 | us |
+| Task 2, written | **0.8258** | 41.7 | 7 of 13 | 0.9154 | 0.8727 | 0.8427 |
+
+Files: `outputs/submit_devtest_bn_task1/` and `..._task2/`. Both are below our dev estimates (one-view greedy on all dev:
+0.8266 and 0.8321), so dev is a little optimistic for us. Gap to 5th in Task 2: 0.0169. The leaders are 0.05 to 0.09 ahead.
+
+## Two views and the trained picker, all 884 dev questions (29 Dec, written questions)
+
+| System | F1 | Exact match |
+|---|---|---|
+| Agreement rule, 768 + 1152 px | **0.8517** | 420 |
+| Trained picker (extra trees, chosen by cross-validation on the held-out training rows) | 0.8499 | 410 |
+| Best candidate in the list (upper limit) | 0.9205 | - |
+
+Picker minus rule: -0.0018 (95% bootstrap -0.0062 to +0.0026). No gain, so the plain rule stays in use.
