@@ -145,3 +145,17 @@ Agreement on top of r2: +0.0151 (+0.0100 to +0.0201). The last 289 steps added +
 By type, r1 greedy to r2 agreement: colour 69 to 74, count 44 to 47, object 229 to 271, position 20 to 22, text 25 to 33.
 
 Spoken dev clips: the best transcript equals the written question in 324 of 884; any of the up to 5 different ones does in 481.
+
+## "Heard and seen": agreement over transcripts and image sizes (30 Dec, spoken dev questions, r2)
+
+| System, all 884 spoken dev questions | F1 |
+|---|---|
+| Best transcript, 768 px, greedy | 0.8482 |
+| **Best transcript, 768 + 1152 px, agreement** | **0.8590** |
+| Up to 5 transcripts, 768 px, plus the best one at 1152 px (best setting of the grid) | 0.8577 |
+| Written questions, same system (reference) | 0.8654 |
+
+Cross-validation always chose the single best transcript, so the idea gives no gain here.
+With 768 px only, 5 transcripts help slightly: 0.8499 to 0.8526, +0.0027 (+0.0002 to +0.0054; best of two settings tried).
+Caveat: transcripts 2 to 5 were answered at 768 px only, so using them dilutes the stronger 1152 px view. A full test at both
+sizes is still to do. The ceiling is low either way: written questions are only +0.0064 (+0.0024 to +0.0106) better than spoken ones.
