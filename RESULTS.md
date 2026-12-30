@@ -159,3 +159,14 @@ Cross-validation always chose the single best transcript, so the idea gives no g
 With 768 px only, 5 transcripts help slightly: 0.8499 to 0.8526, +0.0027 (+0.0002 to +0.0054; best of two settings tried).
 Caveat: transcripts 2 to 5 were answered at 768 px only, so using them dilutes the stronger 1152 px view. A full test at both
 sizes is still to do. The ceiling is low either way: written questions are only +0.0064 (+0.0024 to +0.0106) better than spoken ones.
+
+## Official dev-test scores, second upload (31 Dec, about 3:07 AM, public)
+
+r2, 768 + 1152 px, agreement. Files: `outputs/submit_devtest_bn_task1_r2/` and `..._task2_r2/`.
+
+| Bangla track | First upload (r1) | Second upload (r2) | Rank | 1st | 3rd | Same system on dev |
+|---|---|---|---|---|---|---|
+| Task 1, spoken | 0.8151 | **0.8281** | 5 of 8 | 0.8988 | 0.8903 | 0.8590 |
+| Task 2, written | 0.8258 | **0.8367** | 6 of 13 | 0.9154 | 0.8989 | 0.8654 |
+
+Dev-test is about 0.03 below dev for both tasks, so dev overstates our level. The cause is not known yet.
