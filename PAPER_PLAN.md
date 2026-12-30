@@ -5,7 +5,7 @@ Working title: "FENRIX at SemEval-2027 Task 6: Agreeing on What Was Heard and Wh
 Authors, in this order (given by Fahim, 30 Dec 2026): Fahim Foysal, Shefa Tabasum, Sadman Sakib.
 Still needed: affiliation and email for each, corresponding author.
 
-The part of the title after the colon described the "heard and seen" idea. Change it unless the full test shows a gain.
+The part of the title after the colon described the "heard and seen" idea. The full test (31 Dec) shows no clear gain, so change it once the main idea is chosen.
 
 Venue: SemEval-2027 workshop, co-located with ACL 2027, Kyoto, Japan (ACL dates 17-22 Aug 2027).
 Tentative: submit Feb 2027, notification Mar, camera-ready Apr. Submission link not found yet. Not anonymous.
@@ -24,7 +24,7 @@ Page limit: Task 6 notes say 4, the general SemEval page says 5. Use 4 until the
 
 | Part | Status | Closest work found (29 Dec 2026, search summaries only, papers not read in full) |
 |---|---|---|
-| Joint agreement over transcripts AND image sizes, using the task metric | **No gain in the first test (30 Dec)**, so not a claim for now. Full test at both image sizes still to do. At most about +0.006 to win on spoken questions | Cascaded vs end-to-end spoken VQA: arXiv 1705.00464, 2505.23308 |
+| Joint agreement over transcripts AND image sizes, using the task metric | **No clear gain in the full test (31 Dec)**: 0.8590 to 0.8611, +0.0021, 95% CI -0.0003 to +0.0047. Report as an analysis, not as the main claim | Cascaded vs end-to-end spoken VQA: arXiv 1705.00464, 2505.23308 |
 | Picker trained on rows held out from fine-tuning, on top of that | Tested 30 Dec: no gain (rule 0.8517, picker 0.8499, change -0.0018, 95% CI -0.0062 to +0.0026). Not a claim for now | HLTCOE at TREC 2025, reranks generated answers for video QA: arXiv 2512.07738 |
 | Question-word repair for spoken Bangla | Supporting claim. +0.0082 F1 on dev | none found |
 | Is cultural VQA really cultural? Score with no image at all (0.5955) and by answer type | Analysis claim | BLEnD-Vis has a text-only baseline: arXiv 2510.11178; MMA-ASIA checks grounding: 2510.08608 |
@@ -38,7 +38,7 @@ TTAug reports that combining views token by token beats combining whole answers.
 
 - [x] r1 vs r2, same dev set: +0.0137 with agreement (0.8517 to 0.8654)
 - [x] agreement rule vs picker (no gain), all 884 dev questions, with confidence intervals
-- [ ] 1 vs 5 transcripts, and transcripts x views (the main claim: without a gain here, it is only an analysis)
+- [x] 1 vs 5 transcripts, and transcripts x views (no clear gain, so only an analysis)
 - [ ] token-level combination of views as a baseline
 - [ ] question repair on/off (done), written vs spoken (done), no image (done)
 - [ ] error analysis on about 100 answers, by hand, with a Bangla speaker

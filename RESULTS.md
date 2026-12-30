@@ -170,3 +170,23 @@ r2, 768 + 1152 px, agreement. Files: `outputs/submit_devtest_bn_task1_r2/` and `
 | Task 2, written | 0.8258 | **0.8367** | 6 of 13 | 0.9154 | 0.8989 | 0.8654 |
 
 Dev-test is about 0.03 below dev for both tasks, so dev overstates our level. The cause is not known yet.
+
+## "Heard and seen", full test at both image sizes (31 Dec, spoken dev questions, r2)
+
+| System, all 884 spoken dev questions | F1 |
+|---|---|
+| Best transcript, 768 + 1152 px, agreement | 0.8590 |
+| Up to 5 transcripts, both sizes, 5-fold cross-validated | 0.8611 |
+| Up to 5 transcripts, both sizes, best setting of the grid (chosen on dev, so optimistic) | 0.8616 |
+| Best possible answer in the lists: best transcript / all transcripts | 0.9206 / 0.9289 |
+
+Cross-validated change +0.0021 (95% bootstrap -0.0003 to +0.0047), 69 answers changed. The interval includes zero, so no
+gain is shown. The setting was also unstable: half of the folds chose the single best transcript, half chose 5.
+This replaces the first test above, where transcripts 2 to 5 had only one image size.
+
+## Why is dev-test about 0.03 below dev? (31 Dec, not settled)
+
+- Near-copies of training images are rare in both sets (dev 1.4%, dev-test 2.2%), so there is no sign that copies inflate dev.
+- 62.4% of our dev answers also occur as training answers, 56.9% on dev-test; "object" questions 60.6% against 65.8%.
+  This fits a somewhat harder, more open dev-test, but does not prove it.
+- Lost points on dev by type: object 70%, text 9%, count 8%, colour 7%, position 6%.
