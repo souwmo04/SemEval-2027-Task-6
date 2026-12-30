@@ -34,7 +34,7 @@ TTAug reports that combining views token by token beats combining whole answers.
 
 ## Experiments the paper needs
 
-- [ ] r1 vs r2 (longer training, mixed image sizes), same dev set
+- [ ] r1 vs r2, same dev set (step 1,205: +0.0167; final step still to come)
 - [ ] agreement rule vs picker, all 884 dev questions, with confidence intervals
 - [ ] 1 vs 5 transcripts, and transcripts x views (the main claim: without a gain here, it is only an analysis)
 - [ ] token-level combination of views as a baseline

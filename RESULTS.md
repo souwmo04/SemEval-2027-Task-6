@@ -118,3 +118,15 @@ Files: `outputs/submit_devtest_bn_task1/` and `..._task2/`. Both are below our d
 | Best candidate in the list (upper limit) | 0.9205 | - |
 
 Picker minus rule: -0.0018 (95% bootstrap -0.0062 to +0.0026). No gain, so the plain rule stays in use.
+
+## Longer training, run r2 (30 Dec, all 884 dev questions, written, 768 px, greedy)
+
+Starts from r1; mixed image sizes 640/768/1024; the 758 picker questions are left out. Time limit reached at step 1,205 of 1,494.
+
+| Model | F1 | Exact match |
+|---|---|---|
+| LoRA r1 | 0.8321 | 387 (43.8%) |
+| LoRA r2, step 1,205 | **0.8488** | 422 (47.7%) |
+
+Gain +0.0167 (95% bootstrap +0.0082 to +0.0254). By type, r1 to r2: colour 69 to 71, count 44 to 47, object 229 to 255,
+position 20 to 20, text 25 to 29. One image size only, so not comparable with the two-size 0.8517 of r1 above.
