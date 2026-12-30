@@ -130,3 +130,18 @@ Starts from r1; mixed image sizes 640/768/1024; the 758 picker questions are lef
 
 Gain +0.0167 (95% bootstrap +0.0082 to +0.0254). By type, r1 to r2: colour 69 to 71, count 44 to 47, object 229 to 255,
 position 20 to 20, text 25 to 29. One image size only, so not comparable with the two-size 0.8517 of r1 above.
+
+## Finished run r2 (30 Dec, step 1,494 of 1,494, all 884 dev questions, written)
+
+| System | F1 | Exact match |
+|---|---|---|
+| r1, greedy, 768 px | 0.8321 | 387 |
+| r1, 768 + 1152 px, agreement | 0.8517 | 420 |
+| r2, greedy, 768 px | 0.8503 | 425 |
+| **r2, 768 + 1152 px, agreement** (temperature 2.0, not re-tuned) | **0.8654** | 447 (50.6%) |
+
+Longer training, 95% bootstrap: +0.0182 (+0.0097 to +0.0268) greedy, +0.0137 (+0.0059 to +0.0209) with agreement.
+Agreement on top of r2: +0.0151 (+0.0100 to +0.0201). The last 289 steps added +0.0015, which could be chance (-0.0017 to +0.0048).
+By type, r1 greedy to r2 agreement: colour 69 to 74, count 44 to 47, object 229 to 271, position 20 to 22, text 25 to 33.
+
+Spoken dev clips: the best transcript equals the written question in 324 of 884; any of the up to 5 different ones does in 481.

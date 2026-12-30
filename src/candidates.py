@@ -20,7 +20,7 @@ import time
 os.environ["HF_HUB_OFFLINE"] = "1"
 
 from answer import NEED_MIB, build, clean, make_inputs
-from common import OUT, ImageStore, free_gpu_mib, load_rows, load_spoken
+from common import OUT, ImageStore, free_gpu_mib, heard_versions, load_rows, load_spoken
 
 LEFT, RIGHT = r"বাম|বাঁ ?দিক|বাঁ ?পাশ|বাঁয়ে", r"ডান"
 TOP, BOTTOM = r"উপরে|ওপরে|শীর্ষ", r"নিচে|নীচে"
@@ -52,6 +52,7 @@ def main() -> None:
     ap.add_argument("--beams", type=int, default=5)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--spoken", action="store_true", help="Task 1: use the transcripts from listen.py")
+    ap.add_argument("--heard", type=int, default=1, help="with --spoken: use the N-th different transcript")
     ap.add_argument("--max-minutes", type=float, default=600)
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
@@ -59,10 +60,15 @@ def main() -> None:
         sys.exit(f"GPU is busy: {free_gpu_mib()} MiB free. Nothing started.")
 
     rows = (load_spoken if args.spoken else load_rows)(args.split)
+    if args.heard > 1:
+        if not args.spoken:
+            sys.exit("--heard needs --spoken")
+        rows = [{**r, "question": v[args.heard - 1][0]} for r in rows if len(v := heard_versions(r)) >= args.heard]
     if args.view == "region":
         rows = [r for r in rows if region(r["question"])]
     rows = rows[:args.limit]
-    out = OUT / f"cand_{'spoken_' if args.spoken else ''}{args.split}_{args.adapter}_{args.view}.jsonl"
+    suffix = f"_h{args.heard}" if args.heard > 1 else ""
+    out = OUT / f"cand_{'spoken_' if args.spoken else ''}{args.split}_{args.adapter}_{args.view}{suffix}.jsonl"
     done = set()
     if out.exists():
         done = {json.loads(l)["id"] for l in out.read_text(encoding="utf-8").splitlines() if l.strip()}

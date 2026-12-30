@@ -57,6 +57,18 @@ def load_spoken(split: str, repair: bool = True) -> list[dict]:
     return [{**r, "question": repair_question(r["question"])} for r in rows] if repair else rows
 
 
+def heard_versions(row: dict) -> list[tuple[str, float]]:
+    """Different transcripts of one clip after repair, best first, each with its speech score (mean log-probability).
+
+    Transcripts that become equal after repair are merged and keep the better score.
+    """
+    best: dict[str, float] = {}
+    for text, score in row["heard"]:
+        text = repair_question(text)
+        best[text] = max(score, best.get(text, -1e9))
+    return sorted(best.items(), key=lambda x: -x[1])
+
+
 def model_path(name: str) -> Path:
     """Local snapshot folder of a cached model; fails instead of downloading."""
     repo = MODELS[name]
