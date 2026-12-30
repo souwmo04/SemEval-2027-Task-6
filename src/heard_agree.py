@@ -28,7 +28,8 @@ def main() -> None:
     rows = {r["id"]: r for r in load_spoken("dev")}
     seen = {(v, 1): read("dev", ADAPTER, v, True) for v in BASE}
     for h in range(2, 6):
-        seen["full768", h] = read("dev", ADAPTER, f"full768_h{h}", True)
+        for v in BASE:
+            seen[v, h] = read("dev", ADAPTER, f"{v}_h{h}", True)
     ids = [i for i in gold if all(i in seen[v, 1] for v in BASE)]
     print(f"{len(ids)} of {len(gold)} questions")
     speech = {i: [s for _, s in heard_versions(rows[i])] for i in ids}
