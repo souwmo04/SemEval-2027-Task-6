@@ -49,6 +49,18 @@ TTAug reports that combining views token by token beats combining whole answers.
 Tune the model directly on its own candidate lists, weighted by the task metric (minimum risk training; known in
 translation, arXiv 2307.03131; no VQA match found in one search). Only after r2 has been measured.
 
+### Proposed main idea (1 Jan 2027, untested, awaiting Fahim's OK): train the way we answer
+
+At test time we pool answers from several image sizes and let the task metric choose. Train for exactly that: build the
+same pooled answer list for training questions and raise the expected task score of the pool, not of one view alone.
+
+Not new by itself: training on a metric. Medical VQA already uses BERTScore-type rewards with reinforcement learning, and
+arXiv 2508.12957 reports "reward collapse" (wrong answers score almost as high as right ones). View-consistent rewards
+also exist (SVQA-R1, arXiv 2506.01371). What we did not find in five searches (summaries only, 1 Jan): training on the
+pooled answer list over image sizes with the same rule used at test time. Read both papers in full before claiming it.
+
+Needed comparisons: r2 alone; score training on one view; score training on the pool. Each with and without agreement.
+
 ## Rules to respect
 
 Public weights only on evaluation inputs. Dev is never trained on until all choices are fixed. Max 4 pages, cite OASIS (arXiv 2510.06371).
