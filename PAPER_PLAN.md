@@ -49,7 +49,9 @@ TTAug reports that combining views token by token beats combining whole answers.
 Tune the model directly on its own candidate lists, weighted by the task metric (minimum risk training; known in
 translation, arXiv 2307.03131; no VQA match found in one search). Only after r2 has been measured.
 
-### Proposed main idea (1 Jan 2027, untested, awaiting Fahim's OK): train the way we answer
+### Tested 1-2 Jan 2027, no gain: train the way we answer
+
+0.8654 (r2) to 0.8615; the control with the usual loss got 0.8608. Not a claim. The paper still needs a main idea.
 
 At test time we pool answers from several image sizes and let the task metric choose. Train for exactly that: build the
 same pooled answer list for training questions and raise the expected task score of the pool, not of one view alone.

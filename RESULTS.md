@@ -190,3 +190,21 @@ This replaces the first test above, where transcripts 2 to 5 had only one image 
 - 62.4% of our dev answers also occur as training answers, 56.9% on dev-test; "object" questions 60.6% against 65.8%.
   This fits a somewhat harder, more open dev-test, but does not prove it.
 - Lost points on dev by type: object 70%, text 9%, count 8%, colour 7%, position 6%.
+
+## Training on the pooled answer, "train the way we answer" (1-2 Jan, written dev questions)
+
+`src/pool_train.py`, started from r2, one pass over the 758 held-out training rows, 189 steps of 4, learning rate 5e-5.
+Control "ce": same rows, steps and image sizes, usual loss. All 884 dev questions, agreement rule unchanged.
+
+| System | 768 px, top of beam | Agreement, 768 + 1152 px | Change against r2, agreement (95% bootstrap) |
+|---|---|---|---|
+| **r2 (current)** | 0.8554 | **0.8654** (447 exact) | |
+| pooled-answer training | 0.8497 | 0.8615 (433) | -0.0039 (-0.0103 to +0.0023) |
+| usual loss on the same rows | 0.8540 | 0.8608 (428) | -0.0045 (-0.0111 to +0.0018) |
+
+No gain. Against the control: +0.0007 (-0.0028 to +0.0042) with agreement, -0.0043 (-0.0080 to -0.0006) for the top answer.
+Only one setting was tried (one pass, one learning rate, truncated gradient, 758 rows), so this shows that this run failed,
+not that the idea cannot work. The single-view score training was not run. The control shows that 758 more rows do not help either.
+
+Pooling the lists of several adapters with the same rule: r2 + r1 0.8650, r2 + ce 0.8667, r2 + pool 0.8649, all four 0.8684
+(+0.0031, -0.0016 to +0.0076; best of five mixes tried, so not evidence of a gain). r2 stays the system.
